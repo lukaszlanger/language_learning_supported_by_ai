@@ -86,22 +86,45 @@ namespace LanguageLearningAI.Service.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("Attempts")
+                    b.Property<int>("LessonId")
                         .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LessonId");
+
+                    b.ToTable("Quizzes");
+                });
+
+            modelBuilder.Entity("LanguageLearningAI.Domain.Entities.QuizQuestion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Answers")
+                        .IsRequired()
+                        .HasColumnType("NVARCHAR(MAX)");
 
                     b.Property<string>("CorrectAnswer")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<bool>("IsCorrect")
+                    b.Property<bool?>("IsCorrect")
                         .HasColumnType("bit");
 
-                    b.Property<int>("PhraseId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("QuestionText")
+                    b.Property<string>("Question")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("QuizId")
+                        .HasColumnType("int");
 
                     b.Property<string>("UserAnswer")
                         .IsRequired()
@@ -109,9 +132,9 @@ namespace LanguageLearningAI.Service.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("PhraseId");
+                    b.HasIndex("QuizId");
 
-                    b.ToTable("Quizzes");
+                    b.ToTable("QuizQuestions");
                 });
 
             modelBuilder.Entity("LanguageLearningAI.Domain.Entities.User", b =>
@@ -348,13 +371,24 @@ namespace LanguageLearningAI.Service.Migrations
 
             modelBuilder.Entity("LanguageLearningAI.Domain.Entities.Quiz", b =>
                 {
-                    b.HasOne("LanguageLearningAI.Domain.Entities.Phrase", "Phrase")
-                        .WithMany()
-                        .HasForeignKey("PhraseId")
+                    b.HasOne("LanguageLearningAI.Domain.Entities.Lesson", "Lesson")
+                        .WithMany("Quizzes")
+                        .HasForeignKey("LessonId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Phrase");
+                    b.Navigation("Lesson");
+                });
+
+            modelBuilder.Entity("LanguageLearningAI.Domain.Entities.QuizQuestion", b =>
+                {
+                    b.HasOne("LanguageLearningAI.Domain.Entities.Quiz", "Quiz")
+                        .WithMany("Questions")
+                        .HasForeignKey("QuizId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Quiz");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -411,6 +445,13 @@ namespace LanguageLearningAI.Service.Migrations
             modelBuilder.Entity("LanguageLearningAI.Domain.Entities.Lesson", b =>
                 {
                     b.Navigation("Phrases");
+
+                    b.Navigation("Quizzes");
+                });
+
+            modelBuilder.Entity("LanguageLearningAI.Domain.Entities.Quiz", b =>
+                {
+                    b.Navigation("Questions");
                 });
 #pragma warning restore 612, 618
         }
