@@ -22,6 +22,40 @@ namespace LanguageLearningAI.Service.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("LanguageLearningAI.Domain.Entities.Flashcard", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Details")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("LessonId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Term")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Translation")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Usage")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LessonId");
+
+                    b.ToTable("Flashcards");
+                });
+
             modelBuilder.Entity("LanguageLearningAI.Domain.Entities.Lesson", b =>
                 {
                     b.Property<int>("Id")
@@ -50,32 +84,6 @@ namespace LanguageLearningAI.Service.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("Lessons");
-                });
-
-            modelBuilder.Entity("LanguageLearningAI.Domain.Entities.Flashcard", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("LessonId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Text")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Translation")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("LessonId");
-
-                    b.ToTable("Phrases");
                 });
 
             modelBuilder.Entity("LanguageLearningAI.Domain.Entities.Quiz", b =>
@@ -127,7 +135,6 @@ namespace LanguageLearningAI.Service.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("UserAnswer")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
@@ -347,17 +354,6 @@ namespace LanguageLearningAI.Service.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
-            modelBuilder.Entity("LanguageLearningAI.Domain.Entities.Lesson", b =>
-                {
-                    b.HasOne("LanguageLearningAI.Domain.Entities.User", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("User");
-                });
-
             modelBuilder.Entity("LanguageLearningAI.Domain.Entities.Flashcard", b =>
                 {
                     b.HasOne("LanguageLearningAI.Domain.Entities.Lesson", "Lesson")
@@ -367,6 +363,17 @@ namespace LanguageLearningAI.Service.Migrations
                         .IsRequired();
 
                     b.Navigation("Lesson");
+                });
+
+            modelBuilder.Entity("LanguageLearningAI.Domain.Entities.Lesson", b =>
+                {
+                    b.HasOne("LanguageLearningAI.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("LanguageLearningAI.Domain.Entities.Quiz", b =>
