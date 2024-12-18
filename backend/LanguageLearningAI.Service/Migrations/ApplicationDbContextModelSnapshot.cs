@@ -357,7 +357,7 @@ namespace LanguageLearningAI.Service.Migrations
             modelBuilder.Entity("LanguageLearningAI.Domain.Entities.Flashcard", b =>
                 {
                     b.HasOne("LanguageLearningAI.Domain.Entities.Lesson", "Lesson")
-                        .WithMany("Phrases")
+                        .WithMany("Flashcards")
                         .HasForeignKey("LessonId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -451,7 +451,7 @@ namespace LanguageLearningAI.Service.Migrations
 
             modelBuilder.Entity("LanguageLearningAI.Domain.Entities.Lesson", b =>
                 {
-                    b.Navigation("Phrases");
+                    b.Navigation("Flashcards");
 
                     b.Navigation("Quizzes");
                 });
