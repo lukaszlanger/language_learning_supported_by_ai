@@ -26,7 +26,7 @@
     "@capacitor/app": "latest",
     "@capacitor/core": "latest",
     "@capacitor/haptics": "latest",
-    "@capacitor/ios": "6.2.0",
+    "@capacitor/ios": "6.2.4",
     "@capacitor/keyboard": "latest",
     "@capacitor/status-bar": "latest",
     "@ionic/angular": "^8.4.1",
