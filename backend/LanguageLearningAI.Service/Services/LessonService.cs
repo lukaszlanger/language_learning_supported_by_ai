@@ -49,6 +49,9 @@ namespace LanguageLearningAI.Service.Services
             return lessonDtos;
         }
 
+        public Task<bool> IsOwnedByAsync(int lessonId, string userId) =>
+            _lessonRepository.IsOwnedByAsync(lessonId, userId);
+
         public async Task<LessonDto> GetLessonByIdAsync(int id)
         {
             var lesson = await _lessonRepository.GetByIdAsync(id);

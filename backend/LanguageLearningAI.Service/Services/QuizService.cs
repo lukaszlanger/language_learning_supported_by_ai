@@ -64,11 +64,16 @@ namespace LanguageLearningAI.Service.Services
                 : EntityMapper.Map(quiz);
         }
 
+        public async Task<int?> GetLessonIdForQuizAsync(int quizId)
+        {
+            var quiz = await _quizRepository.GetByIdAsync(quizId);
+            return quiz?.LessonId;
+        }
+
         public async Task UpdateQuizAsync(QuizDto quizDto)
         {
             var quiz = await _quizRepository.GetByIdAsync(quizDto.Id) ?? throw new KeyNotFoundException("Quiz not found");
 
-            quiz.LessonId = quizDto.LessonId;
             quiz.Questions = quizDto.Questions.Select(q => new QuizQuestion
             {
                 Question = q.Question,

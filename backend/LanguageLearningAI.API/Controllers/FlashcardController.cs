@@ -1,7 +1,7 @@
-﻿using LanguageLearningAI.Core.Dtos;
+﻿using LanguageLearningAI.API.Auth;
+using LanguageLearningAI.Core.Dtos;
 using LanguageLearningAI.Service.Services;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Configuration.UserSecrets;
 
 namespace LanguageLearningAI.API.Controllers
 {
@@ -23,16 +23,14 @@ namespace LanguageLearningAI.API.Controllers
             _authService = authService;
         }
 
-        [HttpGet("all")]
-        public async Task<ActionResult<IEnumerable<FlashcardDto>>> GetAllFlashcards()
-        {
-            var phrases = await _flashcardService.GetAllFlashcardsAsync();
-            return Ok(phrases);
-        }
-
         [HttpGet("allByLessonId/{lessonId}")]
         public async Task<ActionResult<IEnumerable<FlashcardDto>>> GetAllFlashcardsByLessonId(int lessonId)
         {
+            if (!await _lessonService.IsOwnedByAsync(lessonId, User.GetUserId()))
+            {
+                return NotFound();
+            }
+
             var flashcards = await _flashcardService.GetFlashcardsByLessonIdAsync(lessonId);
 
             return Ok(flashcards);
@@ -41,8 +39,19 @@ namespace LanguageLearningAI.API.Controllers
         [HttpPost("create")]
         public async Task<IActionResult> CreateFlashcard([FromBody] FlashcardCreateDto flashcardCreateDto)
         {
-            var lessonDetails = _lessonService.GetLessonByIdAsync(flashcardCreateDto.LessonId).Result;
-            var userDetails = _authService.GetUserByIdAsync(lessonDetails.UserId).Result;
+            var userId = User.GetUserId();
+            if (!await _lessonService.IsOwnedByAsync(flashcardCreateDto.LessonId, userId))
+            {
+                return NotFound();
+            }
+
+            var lessonDetails = await _lessonService.GetLessonByIdAsync(flashcardCreateDto.LessonId);
+            var userDetails = await _authService.GetUserByIdAsync(userId);
+            if (userDetails == null)
+            {
+                return Unauthorized();
+            }
+
             return Ok(await _flashcardService.CreateAsync(
                 userDetails.NativeLanguage,
                 lessonDetails.LearningLanguage,
@@ -56,8 +65,14 @@ namespace LanguageLearningAI.API.Controllers
         }
 
         [HttpPost("generateWithAI")]
-        public async Task<IActionResult> GenerateFlashcardsWithAI([FromQuery] string userId, [FromQuery] int lessonId)
+        public async Task<IActionResult> GenerateFlashcardsWithAI([FromQuery] int lessonId)
         {
+            var userId = User.GetUserId();
+            if (!await _lessonService.IsOwnedByAsync(lessonId, userId))
+            {
+                return NotFound();
+            }
+
             return Ok(await _flashcardService.GenerateAndSaveFlashcardsAsync(userId, lessonId));
         }
     }

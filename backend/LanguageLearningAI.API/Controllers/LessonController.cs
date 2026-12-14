@@ -1,4 +1,5 @@
-﻿using LanguageLearningAI.Core.Dtos;
+﻿using LanguageLearningAI.API.Auth;
+using LanguageLearningAI.Core.Dtos;
 using LanguageLearningAI.Service.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -15,16 +16,14 @@ namespace LanguageLearningAI.API.Controllers
             _lessonService = lessonService;
         }
 
-        [HttpGet("all")]
-        public async Task<IActionResult> GetAllLessonsByUser()
-        {
-            var lessons = await _lessonService.GetLessons();
-            return Ok(lessons);
-        }
-
         [HttpGet("allLessonsByUser/{userId}")]
         public async Task<IActionResult> GetAllLessonsByUser(string userId)
         {
+            if (userId != User.GetUserId())
+            {
+                return Forbid();
+            }
+
             var lessons = await _lessonService.GetLessonsByUserAsync(userId);
             return Ok(lessons);
         }
@@ -32,6 +31,11 @@ namespace LanguageLearningAI.API.Controllers
         [HttpGet("{id}")]
         public async Task<IActionResult> GetLessonById(int id)
         {
+            if (!await _lessonService.IsOwnedByAsync(id, User.GetUserId()))
+            {
+                return NotFound();
+            }
+
             var lesson = await _lessonService.GetLessonByIdAsync(id);
             return Ok(lesson);
         }
@@ -39,6 +43,7 @@ namespace LanguageLearningAI.API.Controllers
         [HttpPost("create")]
         public async Task<IActionResult> CreateLesson([FromBody] LessonCreateDto createLessonDto)
         {
+            createLessonDto.UserId = User.GetUserId();
             var lesson = await _lessonService.CreateAsync(createLessonDto);
             return Ok(lesson);
         }

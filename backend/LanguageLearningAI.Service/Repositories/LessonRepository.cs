@@ -16,6 +16,9 @@ namespace LanguageLearningAI.Service.Repositories
 
         public async Task<IEnumerable<Lesson>> GetLessonsByUserAsync(string userId) => await _context.Lessons.Where(l => l.UserId == userId).ToListAsync();
 
+        public async Task<bool> IsOwnedByAsync(int lessonId, string userId) =>
+            await _context.Lessons.AnyAsync(l => l.Id == lessonId && l.UserId == userId);
+
         public async Task<Lesson> GetByIdAsync(int id)
         {
             var lesson = await _context.Lessons.FindAsync(id) ?? throw new ArgumentNullException(nameof(Lesson));

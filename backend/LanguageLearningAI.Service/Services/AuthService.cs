@@ -38,29 +38,21 @@ namespace LanguageLearningAI.Service.Services
             return result;
         }
 
-        public async Task<SignInResult> LoginUserAsync(LoginDto loginDto)
+        /// <summary>
+        /// Verifies credentials without issuing a cookie. Failed attempts count toward Identity lockout.
+        /// </summary>
+        public async Task<(SignInResult Result, User? User)> LoginUserAsync(LoginDto loginDto)
         {
             var user = await _userManager.FindByEmailAsync(loginDto.Email);
-            if (user == null) return SignInResult.Failed;
-            return await _signInManager.PasswordSignInAsync(user, loginDto.Password, isPersistent: false, lockoutOnFailure: false);
+            if (user == null) return (SignInResult.Failed, null);
+            var result = await _signInManager.CheckPasswordSignInAsync(user, loginDto.Password, lockoutOnFailure: true);
+            return (result, result.Succeeded ? user : null);
         }
 
-        public async Task<UserDto> GetUserAsync(string email)
-        {
-            var user = await _userManager.FindByEmailAsync(email);
-            return new UserDto
-            {
-                Id = user.Id,
-                UserName = user.UserName,
-                FirstName = user.FirstName,
-                LastName = user.LastName,
-                NativeLanguage = user.NativeLanguage
-            };
-        }
-
-        public async Task<UserDto> GetUserByIdAsync(string id)
+        public async Task<UserDto?> GetUserByIdAsync(string id)
         {
             var user = await _userManager.FindByIdAsync(id);
+            if (user == null) return null;
             return new UserDto
             {
                 Id = user.Id,
