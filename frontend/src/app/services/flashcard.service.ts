@@ -20,10 +20,8 @@ export class FlashcardService {
     return this.http.post<FlashcardDto>(`${this.baseUrl}/flashcard/create`, flashcard);
   }
 
-  generateFlashcardsWithAI(userId: string, lessonId: number): Observable<FlashcardDto[]> {
-    const params = new HttpParams()
-      .set('userId', userId)
-      .set('lessonId', lessonId);
+  generateFlashcardsWithAI(lessonId: number): Observable<FlashcardDto[]> {
+    const params = new HttpParams().set('lessonId', lessonId);
 
     return this.http.post<FlashcardDto[]>(`${this.baseUrl}/flashcard/generateWithAI`, null, { params });
   }

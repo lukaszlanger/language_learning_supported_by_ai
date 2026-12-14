@@ -10,7 +10,6 @@ import { FlashcardService } from 'src/app/services/flashcard.service';
 import { FlashcardDto } from 'src/app/dtos/flashcard.dto';
 import { LessonService } from 'src/app/services/lesson.service';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { switchMap } from 'rxjs';
 
 @Component({
     selector: 'app-flashcard',
@@ -101,14 +100,7 @@ export class FlashcardPage implements OnInit {
   generateFlashcardsWithAI() {
     if (this.lessonId) {
       this.isGeneratingFlashcards = true;
-      this.lessonService.getById(this.lessonId).pipe(
-        switchMap(lesson => {
-          if (!lesson.userId) {
-            throw new Error('UserId not found for the lesson.');
-          }
-          return this.flashcardService.generateFlashcardsWithAI(lesson.userId, this.lessonId!);
-        })
-      ).subscribe({
+      this.flashcardService.generateFlashcardsWithAI(this.lessonId).subscribe({
         next: () => {
           this.loadFlashcards(this.lessonId!);
           this.closeCreateModal();

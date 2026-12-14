@@ -6,8 +6,12 @@ import { UserDto } from '../dtos/user.dto';
 import { environment } from 'src/environments/environment.prod';
 
 interface LoginResponse {
-  message: string;
+  token: string;
+  user: UserDto;
 }
+
+const TOKEN_KEY = 'token';
+const USER_KEY = 'user';
 
 @Injectable({
   providedIn: 'root',
@@ -15,6 +19,7 @@ interface LoginResponse {
 export class AuthService {
   private baseUrl = environment.baseUrl;
   user: UserDto | undefined;
+  private token: string | undefined;
 
   constructor(private http: HttpClient) {
     this.loadUserFromStorage();
@@ -24,40 +29,48 @@ export class AuthService {
     return this.http.post<LoginResponse>(`${this.baseUrl}/auth/login`, credentials);
   }
 
-  getUser(email: string) {
-    return this.http.get<UserDto>(`${this.baseUrl}/auth/getUser/${email}`);
+  getCurrentUser() {
+    return this.http.get<UserDto>(`${this.baseUrl}/auth/me`);
+  }
+
+  getToken(): string | undefined {
+    if (this.token && this.isTokenExpired(this.token)) {
+      this.logout();
+    }
+    return this.token;
   }
 
   async loginAndSetUser(credentials: LoginDto): Promise<void> {
     try {
       const response = await firstValueFrom(this.login(credentials));
-      console.log('Login response: ', response);
-
-      const user = await firstValueFrom(this.getUser(credentials.email));
-      if (user) {
-        this.user = user;
-        localStorage.setItem('user', JSON.stringify(user));
-        console.log('User found:', user);
-      } else {
-        throw new Error('User not found.');
+      if (!response?.token || !response.user) {
+        throw new Error('Invalid login response.');
       }
 
+      this.token = response.token;
+      this.user = response.user;
+      localStorage.setItem(TOKEN_KEY, response.token);
+      localStorage.setItem(USER_KEY, JSON.stringify(response.user));
     } catch (error) {
-      console.error('Login or user fetch failed.', error);
+      console.error('Login failed.', error);
       throw error;
     }
   }
 
   loadUserFromStorage(): void {
-    const user = localStorage.getItem('user');
-    if (user) {
-      try {
-        this.user = JSON.parse(user) as UserDto;
-        console.log('User loaded from storage. User Id:', this.user.id);
-      } catch (error) {
-        console.error('Failed to parse user from storage:', error);
-        localStorage.removeItem('user');
-      }
+    const token = localStorage.getItem(TOKEN_KEY);
+    const user = localStorage.getItem(USER_KEY);
+    if (!token || !user || this.isTokenExpired(token)) {
+      this.logout();
+      return;
+    }
+
+    try {
+      this.token = token;
+      this.user = JSON.parse(user) as UserDto;
+    } catch (error) {
+      console.error('Failed to parse user from storage:', error);
+      this.logout();
     }
   }
 
@@ -65,12 +78,23 @@ export class AuthService {
     if (!this.user) {
       this.loadUserFromStorage();
     }
-    return !!this.user;
+    return !!this.user && !!this.getToken();
   }
 
   logout(): void {
     this.user = undefined;
-    localStorage.removeItem('user');
-    console.log('User logged out.');
+    this.token = undefined;
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
+  }
+
+  // Client-side expiry check is only for UX; the server validates the signature and lifetime.
+  private isTokenExpired(token: string): boolean {
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+      return typeof payload.exp !== 'number' || payload.exp * 1000 <= Date.now();
+    } catch {
+      return true;
+    }
   }
 }
