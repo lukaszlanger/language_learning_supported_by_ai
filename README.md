@@ -38,3 +38,49 @@ I plan to further improve the application, including:
 📊 Better user progress analysis and statistics
 
 ### 💡 Have an idea for a feature? I’d love to hear your suggestions! 🚀
+
+### ⚙️ **Local Setup**
+
+**Prerequisites:** .NET 8 SDK, SQL Server Express (`localhost\SQLEXPRESS`), Node.js + npm, and an OpenAI API key.
+
+**1. Configure secrets (never put them in `appsettings.json`)**
+
+Secrets are stored with [.NET user-secrets](https://learn.microsoft.com/aspnet/core/security/app-secrets), which live outside the repository:
+
+```powershell
+cd backend/LanguageLearningAI.API
+dotnet user-secrets set "OpenAI:ApiKey" "<your-openai-api-key>"
+dotnet user-secrets set "Jwt:Key" "<random string, at least 32 characters>"
+```
+
+A strong JWT key can be generated with (PowerShell 7+):
+
+```powershell
+[Convert]::ToBase64String([System.Security.Cryptography.RandomNumberGenerator]::GetBytes(64))
+```
+
+When deploying, provide the same values as environment variables (`OpenAI__ApiKey`, `Jwt__Key`) or via a secret store such as Azure Key Vault. The API refuses to start if `Jwt:Key` is missing.
+
+**2. Run the backend**
+
+```powershell
+cd backend
+dotnet ef database update --project LanguageLearningAI.Service --startup-project LanguageLearningAI.API
+dotnet run --project LanguageLearningAI.API --launch-profile api
+```
+
+The API listens on `http://localhost:5046`; Swagger is available at `/swagger` in Development.
+
+**3. Run the frontend**
+
+```powershell
+cd frontend
+npm ci
+npx ionic serve
+```
+
+All endpoints except `POST /api/auth/register` and `POST /api/auth/login` require the JWT returned by login (`Authorization: Bearer <token>`).
+
+### 📄 **License**
+
+Copyright © 2024 Łukasz Langer. All rights reserved. See [LICENSE](LICENSE).
